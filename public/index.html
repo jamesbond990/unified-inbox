@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unified Inbox</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="icon-grid" viewBox="0 0 20 20">
+        <rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.4" />
+        <rect x="11" y="2.5" width="6.5" height="6.5" rx="1.4" />
+        <rect x="2.5" y="11" width="6.5" height="6.5" rx="1.4" />
+        <rect x="11" y="11" width="6.5" height="6.5" rx="1.4" />
+      </symbol>
+      <symbol id="icon-mail" viewBox="0 0 20 20">
+        <rect x="2.25" y="4.5" width="15.5" height="11" rx="1.8" />
+        <path d="M3.2 5.6l6.8 5.4 6.8-5.4" />
+      </symbol>
+      <symbol id="icon-database" viewBox="0 0 20 20">
+        <ellipse cx="10" cy="5" rx="6.75" ry="2.6" />
+        <path d="M3.25 5v10c0 1.44 3.02 2.6 6.75 2.6s6.75-1.16 6.75-2.6V5" />
+        <path d="M3.25 10c0 1.44 3.02 2.6 6.75 2.6s6.75-1.16 6.75-2.6" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 20 20">
+        <circle cx="8.75" cy="8.75" r="5.75" />
+        <path d="M13 13l4.5 4.5" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 20 20">
+        <path d="M10 3.5v13M3.5 10h13" />
+      </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 20 20">
+        <path d="M5 7.5l5 5 5-5" />
+      </symbol>
+      <symbol id="icon-x" viewBox="0 0 20 20">
+        <path d="M5 5l10 10M15 5L5 15" />
+      </symbol>
+      <symbol id="icon-pulse" viewBox="0 0 20 20">
+        <path d="M2 10.5h3.2l1.8-5 3 9 1.8-6.2 1.6 2.2H18" />
+      </symbol>
+      <symbol id="icon-inbox" viewBox="0 0 20 20">
+        <path d="M2.5 11.5h4.2l1.3 2.3h3.9l1.3-2.3h4.3" />
+        <path d="M3.4 5.2h13.2l1.4 6.3v4.3a1.6 1.6 0 01-1.6 1.6H3.6A1.6 1.6 0 012 15.8v-4.3z" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon"><use href="#icon-mail"></use></svg></span>
+        <div class="brand-text">
+          <h1>Unified Inbox</h1>
+          <p class="brand-sub">Control panel</p>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Sections">
+        <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">
+          <svg class="icon"><use href="#icon-grid"></use></svg><span>Dashboard</span>
+        </button>
+        <button class="tab-btn" data-tab="accounts" role="tab" aria-selected="false">
+          <svg class="icon"><use href="#icon-mail"></use></svg><span>Mail Accounts</span>
+        </button>
+        <button class="tab-btn" data-tab="databases" role="tab" aria-selected="false">
+          <svg class="icon"><use href="#icon-database"></use></svg><span>Databases</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="tab-dashboard" class="tab active" role="tabpanel">
+        <div class="viewing-bar">
+          <label for="viewing-account">Viewing account</label>
+          <div class="select-wrap">
+            <select id="viewing-account"></select>
+            <svg class="icon select-chevron"><use href="#icon-chevron"></use></svg>
+          </div>
+        </div>
+
+        <div class="stat-row" id="stat-tiles"></div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2><svg class="icon icon-inline"><use href="#icon-pulse"></use></svg>Poller health</h2>
+          </div>
+          <div id="health-summary" class="health-summary muted">Loading…</div>
+          <pre id="health-log" class="log"></pre>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Recent emails</h2>
+            <div class="search-wrap">
+              <svg class="icon"><use href="#icon-search"></use></svg>
+              <input type="search" id="email-search" placeholder="Search subject or sender…" aria-label="Search emails" />
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table id="emails-table">
+              <thead>
+                <tr><th>From</th><th>Subject</th><th>Mailbox</th><th>Received</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-accounts" class="tab" role="tabpanel">
+        <div class="panel">
+          <div class="panel-header"><h2>Mail accounts</h2></div>
+          <div class="table-scroll">
+            <table id="accounts-table">
+              <thead><tr><th>Label</th><th>Email address</th><th>Server</th><th>Database</th><th>Enabled</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Add account</h2></div>
+          <form id="account-form" class="stacked-form">
+            <div class="field">
+              <label for="account-label">Label</label>
+              <input id="account-label" name="label" placeholder="e.g. Personal" required />
+            </div>
+            <div class="field">
+              <label for="account-email">Email address</label>
+              <input id="account-email" name="email" type="email" placeholder="name@example.com" required />
+            </div>
+            <div class="field">
+              <label for="account-password">Password or app password</label>
+              <input id="account-password" name="password" type="password" placeholder="••••••••" required autocomplete="off" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="account-imapHost">IMAP server</label>
+                <input id="account-imapHost" name="imapHost" placeholder="Auto-detected for common providers" />
+              </div>
+              <div class="field">
+                <label for="account-imapPort">Port</label>
+                <input id="account-imapPort" name="imapPort" type="number" min="1" max="65535" placeholder="993" />
+              </div>
+            </div>
+            <p class="field-hint">Works with any IMAP mailbox: Gmail, Yahoo, iCloud, Zoho, or your own domain. Leave the server blank for well-known providers; for a custom domain, enter its IMAP host (e.g. imap.yourdomain.com).</p>
+            <div class="field">
+              <label for="account-form-database">Database</label>
+              <div class="select-wrap">
+                <select name="databaseId" id="account-form-database"></select>
+                <svg class="icon select-chevron"><use href="#icon-chevron"></use></svg>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">
+              <svg class="icon"><use href="#icon-plus"></use></svg><span>Add account</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-databases" class="tab" role="tabpanel">
+        <div class="panel">
+          <div class="panel-header"><h2>Database connections</h2></div>
+          <div class="table-scroll">
+            <table id="databases-table">
+              <thead><tr><th>Label</th><th>Connection</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Add database</h2></div>
+          <form id="database-form" class="stacked-form">
+            <div class="field">
+              <label for="db-label">Label</label>
+              <input id="db-label" name="label" placeholder="e.g. Primary database" required />
+            </div>
+            <div class="field">
+              <label for="db-url">Connection string</label>
+              <input id="db-url" name="databaseUrl" placeholder="postgresql://user:password@host:port/dbname" required autocomplete="off" />
+            </div>
+            <button type="submit" class="btn-primary">
+              <svg class="icon"><use href="#icon-plus"></use></svg><span>Add database</span>
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="email-modal" class="modal hidden">
+    <div class="modal-content">
+      <button id="modal-close" class="modal-close" aria-label="Close"><svg class="icon"><use href="#icon-x"></use></svg></button>
+      <h2 id="modal-subject"></h2>
+      <div id="modal-meta" class="muted"></div>
+      <pre id="modal-body"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

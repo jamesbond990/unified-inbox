@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+config.json
+poll.log
+*.log
+.impeccable/
